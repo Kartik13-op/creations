@@ -167,11 +167,19 @@ export function initAct1Hero({
     }
 
     if (pinEl) {
-      pinEl.style.pointerEvents = p >= 0.94 ? 'none' : 'auto';
+      const isDone = p >= 0.96;
+      pinEl.style.pointerEvents = isDone ? 'none' : 'auto';
+      pinEl.style.visibility = isDone ? 'hidden' : 'visible';
+      pinEl.style.opacity = isDone ? '0' : '1';
     }
 
     onPastHeroChange?.(p >= 0.30);
   }
+
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: none)').matches;
 
   let isVisible = true;
   let introTl = null;
@@ -210,10 +218,25 @@ export function initAct1Hero({
       pin: pinEl,
       start: 'top top',
       end: '+=200%',
-      scrub: IS_SCREENSHOT_MODE ? false : 0.35,
+      scrub: IS_SCREENSHOT_MODE ? false : isTouchDevice ? true : 0.25,
       invalidateOnRefresh: true,
-      onLeave: () => onPastHeroChange?.(true),
-      onEnterBack: (self) => onPastHeroChange?.(self.progress >= 0.30),
+      onLeave: () => {
+        onPastHeroChange?.(true);
+        if (pinEl) {
+          pinEl.style.visibility = 'hidden';
+          pinEl.style.opacity = '0';
+          pinEl.style.pointerEvents = 'none';
+        }
+      },
+      onEnterBack: (self) => {
+        onPastHeroChange?.(self.progress >= 0.30);
+        if (pinEl) {
+          const isDone = self.progress >= 0.96;
+          pinEl.style.visibility = isDone ? 'hidden' : 'visible';
+          pinEl.style.opacity = isDone ? '0' : '1';
+          pinEl.style.pointerEvents = isDone ? 'none' : 'auto';
+        }
+      },
       onUpdate: (self) => {
         applyScrubProgress(self.progress);
         if (!IS_SCREENSHOT_MODE) {
@@ -312,7 +335,9 @@ export function initAct1Hero({
         0.05
       );
 
-    gsap.ticker.add(onTick);
+    if (!isTouchDevice) {
+      gsap.ticker.add(onTick);
+    }
   }
 
   const onResize = () => {

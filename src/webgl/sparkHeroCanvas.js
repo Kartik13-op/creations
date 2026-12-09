@@ -32,6 +32,7 @@ uniform float uEntryRotRad;
 uniform float uFlipY;
 uniform float uAperture;
 uniform float uDiscRadiusNorm;
+uniform float uBlurSteps;
 uniform float uPortraitZoom;
 uniform float uBgParallax;
 uniform float uHasPhotos;
@@ -136,14 +137,16 @@ void main() {
 
     vec3 glassAccum = vec3(0.0);
     const float GOLDEN_ANGLE = 2.39996323;
-    for (int i = 0; i < 24; i++) {
+    float tapCount = clamp(uBlurSteps, 6.0, 16.0);
+    for (int i = 0; i < 16; i++) {
       float fi = float(i);
-      float frac = sqrt((fi + 0.5) / 24.0);
+      if (fi >= tapCount) break;
+      float frac = sqrt((fi + 0.5) / tapCount);
       float theta = fi * GOLDEN_ANGLE;
       vec2 tapUv = clamp(glassUv + vec2(cos(theta), sin(theta)) * (frac * blurRadiusUv), 0.001, 0.999);
       glassAccum += samplePastelSky(tapUv, skyDrift, uBgParallax);
     }
-    vec3 blurredSky = glassAccum / 24.0;
+    vec3 blurredSky = glassAccum / tapCount;
     float topLeftSpec = clamp(dot(normalize(vec2(-activeNorm.x, -activeNorm.y + 0.001)), normalize(vec2(-0.6, 0.8))), 0.0, 1.0);
     vec3 frostedGlassCol = mix(blurredSky, vec3(1.0), 0.29 + 0.10 * topLeftSpec);
 
@@ -165,9 +168,13 @@ void main() {
     }
   }
 
-  // Transparent cutout inside the expanding disc revealing [ Highlights ] directly underneath
+  // Premultiplied alpha cutout inside expanding disc (discard prevents iOS Safari glow bleed)
   float finalAlpha = clamp((1.0 - portalMask * portalOpen) + rimGlow * 0.72, 0.0, 1.0);
-  outColor = vec4(clamp(col, 0.0, 1.0), finalAlpha);
+  if (finalAlpha <= 0.008) {
+    discard;
+  }
+  vec3 safeCol = clamp(col, 0.0, 1.0);
+  outColor = vec4(safeCol * finalAlpha, finalAlpha);
 }
 `;
 
@@ -180,6 +187,7 @@ const UNIFORM_NAMES = [
   'uFlipY',
   'uAperture',
   'uDiscRadiusNorm',
+  'uBlurSteps',
   'uPortraitZoom',
   'uBgParallax',
   'uHasPhotos',
@@ -207,7 +215,12 @@ export function createSparkHeroCanvas(canvasEl, options = {}) {
     reducedMotion = false,
   } = options;
 
-  const maxDpr = isScreenshotMode ? 1.5 : 2;
+  const isCoarseMobile =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const maxDpr = isScreenshotMode ? 1.5 : isCoarseMobile ? 1.25 : 1.75;
+  const blurSteps = isCoarseMobile ? 8.0 : 16.0;
 
   const state = {
     time: 0,
@@ -229,7 +242,11 @@ export function createSparkHeroCanvas(canvasEl, options = {}) {
   let isReady = false;
   let metrics = resizeCanvasToDisplaySize(canvasEl, maxDpr);
 
-  let gl = createWebGL2Context(canvasEl, { isScreenshotMode, alpha: true });
+  let gl = createWebGL2Context(canvasEl, {
+    isScreenshotMode,
+    alpha: true,
+    premultipliedAlpha: true,
+  });
   let fallbackCanvasEl = null;
   let ctx2d = !gl && canvasEl ? canvasEl.getContext('2d') : null;
 
@@ -618,6 +635,8 @@ export function createSparkHeroCanvas(canvasEl, options = {}) {
     const effectiveHover = reducedMotion ? 0 : state.cursorHover;
 
     gl.viewport(0, 0, width, height);
+    gl.clearColor(0.0, 0.0, 0.0, 0.0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(program);
 
     gl.uniform2f(uniforms.uResolution, width, height);
@@ -628,6 +647,7 @@ export function createSparkHeroCanvas(canvasEl, options = {}) {
     gl.uniform1f(uniforms.uFlipY, state.flipY);
     gl.uniform1f(uniforms.uAperture, state.apertureProgress);
     gl.uniform1f(uniforms.uDiscRadiusNorm, state.discRadiusNorm);
+    gl.uniform1f(uniforms.uBlurSteps, blurSteps);
     gl.uniform1f(uniforms.uPortraitZoom, state.portraitZoom);
     gl.uniform1f(uniforms.uBgParallax, state.bgParallax);
     gl.uniform1f(uniforms.uHasPhotos, frameA ? 1.0 : 0.0);

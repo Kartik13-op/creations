@@ -338,3 +338,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Mobile / Touch GPU Compositor Fast Path:
+   Replaces heavy backdrop-filter / per-glyph filter blurs with crisp translucent surfaces & compositor-only transforms */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  .gs-film-grain {
+    display: none;
+  }
+
+  .black-tee-blade__caption,
+  .solve-card__frame,
+  .solve-section__info-col {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .black-tee-blade__caption {
+    background: rgba(255, 255, 255, 0.94);
+  }
+
+  .solve-card__frame {
+    background-color: rgba(255, 255, 255, 0.88);
+  }
+
+  .solve-section__info-col {
+    background: rgba(255, 255, 255, 0.86);
+  }
+
+  .gs-blur-char {
+    filter: none;
+    transform: translate3d(0, 6px, 0);
+    transition:
+      opacity 320ms var(--ease-out),
+      transform 380ms var(--ease-expo-out);
+  }
+
+  .gs-blur-text.is-revealed .gs-blur-char {
+    filter: none;
+  }
+}

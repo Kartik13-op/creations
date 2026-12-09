@@ -49,7 +49,10 @@ function formatShaderLog(source, rawLog) {
   return `${rawLog || 'Unknown GLSL compile error'}\n--- Shader Source ---\n${numbered}`;
 }
 
-export function createWebGL2Context(canvasEl, { isScreenshotMode = false, alpha = false } = {}) {
+export function createWebGL2Context(
+  canvasEl,
+  { isScreenshotMode = false, alpha = false, premultipliedAlpha = alpha } = {}
+) {
   if (!canvasEl || typeof canvasEl.getContext !== 'function') {
     return null;
   }
@@ -59,7 +62,7 @@ export function createWebGL2Context(canvasEl, { isScreenshotMode = false, alpha 
       antialias: false,
       depth: false,
       stencil: false,
-      premultipliedAlpha: false,
+      premultipliedAlpha,
       preserveDrawingBuffer: Boolean(isScreenshotMode),
       powerPreference: 'high-performance',
     });

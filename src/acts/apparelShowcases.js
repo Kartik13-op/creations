@@ -302,7 +302,8 @@ export function initApparelShowcases({ onNavigateToSection } = {}) {
     if (!blackMotesCanvas) return;
     const rect = blackMotesCanvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isCoarseMobile = window.matchMedia?.('(hover: none) and (pointer: coarse)')?.matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, isCoarseMobile ? 1.25 : 1.75);
     const bw = Math.max(1, Math.round(rect.width * dpr));
     const bh = Math.max(1, Math.round(rect.height * dpr));
     if (blackMotesCanvas.width !== bw || blackMotesCanvas.height !== bh) {
@@ -363,7 +364,9 @@ export function initApparelShowcases({ onNavigateToSection } = {}) {
   applyBlackTeeProgress(0);
   renderBlackTeeMotes(1.8, 0);
 
-  if (blackSection && !IS_SCREENSHOT_MODE && !prefersReducedMotion()) {
+  const isTouchDevice = window.matchMedia?.('(hover: none)')?.matches;
+
+  if (blackSection && !IS_SCREENSHOT_MODE && !prefersReducedMotion() && !isTouchDevice) {
     const blackIo = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -391,18 +394,25 @@ export function initApparelShowcases({ onNavigateToSection } = {}) {
       pin: blackPin,
       start: 'top top',
       end: '+=215%',
-      scrub: IS_SCREENSHOT_MODE ? false : 0.34,
-      snap: IS_SCREENSHOT_MODE
-        ? undefined
-        : {
-            snapTo: [0.08, 0.41, 0.72, 0.96],
-            duration: { min: 0.36, max: 0.65 },
-            delay: 0.16,
-            ease: 'power2.inOut',
-            directional: false,
-          },
+      scrub: IS_SCREENSHOT_MODE ? false : isTouchDevice ? true : 0.30,
+      snap:
+        IS_SCREENSHOT_MODE || isTouchDevice
+          ? undefined
+          : {
+              snapTo: [0.08, 0.41, 0.72, 0.96],
+              duration: { min: 0.36, max: 0.65 },
+              delay: 0.16,
+              ease: 'power2.inOut',
+              directional: false,
+            },
       invalidateOnRefresh: true,
-      onUpdate: (self) => applyBlackTeeProgress(self.progress),
+      onUpdate: (self) => {
+        applyBlackTeeProgress(self.progress);
+        if (isTouchDevice) {
+          blackRenderedFocus = blackScrollFocus;
+          applyBlackFocusState(blackRenderedFocus);
+        }
+      },
     });
     triggers.push(blackSt);
   }

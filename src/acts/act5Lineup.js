@@ -177,11 +177,9 @@ export function initAct5Lineup({ onScrollToTop, onNavigateToSection } = {}) {
 
       const prog = panelProgress[idx];
       const enterX = (1 - prog) * 340;
-      const enterBlur = (1 - prog) * 8;
 
       panel.style.transform = `translate3d(${enterX.toFixed(1)}px, ${rowY.toFixed(1)}px, ${radiusPx.toFixed(1)}px) rotateY(${(-colAngle).toFixed(2)}deg) translate3d(0, 0, ${(-radiusPx).toFixed(1)}px)`;
       panel.style.opacity = prog.toFixed(3);
-      panel.style.filter = enterBlur > 0.15 ? `blur(${enterBlur.toFixed(2)}px)` : 'none';
     });
   }
 
@@ -215,7 +213,9 @@ export function initAct5Lineup({ onScrollToTop, onNavigateToSection } = {}) {
     });
   }
 
-  if (sectionEl && !IS_SCREENSHOT_MODE && !prefersReducedMotion()) {
+  const isDesktopWall = () => (window.innerWidth || 1280) >= 768;
+
+  if (sectionEl && !IS_SCREENSHOT_MODE && !prefersReducedMotion() && isDesktopWall()) {
     arrivalSt = ScrollTrigger.create({
       trigger: sectionEl,
       start: 'top 78%',
@@ -283,12 +283,12 @@ export function initAct5Lineup({ onScrollToTop, onNavigateToSection } = {}) {
   window.addEventListener('pointercancel', onPointerUp, { passive: true });
 
   function onTick() {
-    if (Math.abs(targetYaw - currentYaw) < 0.01) return;
+    if (!isDesktopWall() || Math.abs(targetYaw - currentYaw) < 0.01) return;
     currentYaw += (targetYaw - currentYaw) * 0.12;
     renderConcaveWall(currentYaw);
   }
 
-  if (!IS_SCREENSHOT_MODE && !prefersReducedMotion()) {
+  if (!IS_SCREENSHOT_MODE && !prefersReducedMotion() && isDesktopWall()) {
     gsap.ticker.add(onTick);
   }
 

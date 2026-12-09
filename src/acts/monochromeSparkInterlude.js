@@ -41,7 +41,8 @@ export function initMonochromeSparkInterlude() {
     const rect = canvasEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, IS_SCREENSHOT_MODE ? 1.5 : 2);
+    const isCoarseMobile = window.matchMedia?.('(hover: none) and (pointer: coarse)')?.matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, IS_SCREENSHOT_MODE ? 1.5 : isCoarseMobile ? 1.25 : 1.75);
     const bw = Math.max(1, Math.round(rect.width * dpr));
     const bh = Math.max(1, Math.round(rect.height * dpr));
     if (canvasEl.width !== bw || canvasEl.height !== bh) {
@@ -137,19 +138,21 @@ export function initMonochromeSparkInterlude() {
   );
   io.observe(sectionEl);
 
+  const isTouchDevice = window.matchMedia?.('(hover: none)')?.matches;
+
   if (!prefersReducedMotion()) {
     st = ScrollTrigger.create({
       trigger: sectionEl,
       start: 'top 95%',
       end: 'bottom 10%',
-      scrub: IS_SCREENSHOT_MODE ? false : 0.35,
+      scrub: IS_SCREENSHOT_MODE ? false : isTouchDevice ? true : 0.3,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
         currentProgress = self.progress;
         renderFrame(currentProgress, IS_SCREENSHOT_MODE ? 1.6 : (performance.now() - startClock) * 0.001);
       },
     });
-    if (!IS_SCREENSHOT_MODE) {
+    if (!IS_SCREENSHOT_MODE && !isTouchDevice) {
       gsap.ticker.add(onTick);
     }
   } else {

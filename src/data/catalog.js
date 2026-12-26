@@ -8,6 +8,36 @@ export const EASY_RAG_COVER_BG = new URL(
   import.meta.url
 ).href;
 
+export const FORMA_SKY_BG = new URL(
+  '../assets/images/forma_astryx_sky_1798291854972.jpg',
+  import.meta.url
+).href;
+
+export const SIDE_QUEST_AIRMOUSE_IMG = new URL(
+  '../assets/images/sidequest_airmouse_1798291852752.jpg',
+  import.meta.url
+).href;
+
+export const SIDE_QUEST_WALLPAPER_IMG = new URL(
+  '../assets/images/sidequest_live_wallpaper_1798291854420.jpg',
+  import.meta.url
+).href;
+
+export const SIDE_QUEST_PYPORTUI_IMG = new URL(
+  '../assets/images/sidequest_pyportui_1798291856157.jpg',
+  import.meta.url
+).href;
+
+export const SIDE_QUEST_MAKE_MY_REPO_IMG = new URL(
+  '../assets/images/sidequest_make_my_repo_1798291856714.jpg',
+  import.meta.url
+).href;
+
+export const SIDE_QUEST_PICO_IMG = new URL(
+  '../assets/images/sidequest_pico_1798291856702.jpg',
+  import.meta.url
+).href;
+
 export function webPhoto(stem) {
   if (!stem) return '';
   if (
@@ -157,10 +187,20 @@ export const PRODUCTS = [
 
 export const PRODUCTS_BY_ID = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
 
-// Clean 8 featured repos + complete 21-repo archive from github.com/Kartik13-op
+// Clean 8 featured repos + complete 24-repo archive from github.com/Kartik13-op
 export const CATALOG_DISPLAY_ORDER = ['01', '06', '09', '10', '11', '04', '12', '13'];
 
 export const ALL_GITHUB_REPOS = [
+  {
+    id: 'forma',
+    title: 'forma',
+    language: 'Web · Astryx UI',
+    tag: 'BYOK · HTML CHATBOT',
+    description: 'Interactive AI interface rendering sandboxed HTML, SVG, 3D scenes, websites, decks, docs, and sheets. Design by Astryx.',
+    url: 'https://forma.hikartik.workers.dev/',
+    image: FORMA_SKY_BG,
+    sectionId: 'section-forma',
+  },
   {
     id: 'world-model',
     title: 'world-model',
@@ -280,11 +320,12 @@ export const ALL_GITHUB_REPOS = [
   {
     id: 'pyportui',
     title: 'pyportui',
-    language: 'Python · HTML',
-    tag: 'DESKTOP GUI BRIDGE',
-    description: 'Build lightweight desktop GUIs cleanly with HTML + CSS frontends driven by Python backend logic.',
+    language: 'Python · HTML/CSS',
+    tag: 'LOCAL DESKTOP GUI',
+    description: 'Personal Python GUI library for local computer tasks—pairing HTML & CSS design freedom with Python backend pipelines.',
     url: 'https://github.com/Kartik13-op/pyportui',
-    image: 'pyportui_visual.webp',
+    image: SIDE_QUEST_PYPORTUI_IMG,
+    sectionId: 'section-side-quests',
   },
   {
     id: 'bgkit',
@@ -307,11 +348,12 @@ export const ALL_GITHUB_REPOS = [
   {
     id: 'make-my-repo',
     title: 'make-my-repo',
-    language: 'Python',
-    tag: 'AGENT SKILL',
-    description: 'Agent skill automating codebase preparation, documentation polish, and clean public GitHub releases.',
+    language: 'Python · Web',
+    tag: 'REPO POLISH & SITE',
+    description: 'Streamlined toolkit and live guide for preparing, documenting, and shipping clean public GitHub repositories.',
     url: 'https://github.com/Kartik13-op/make-my-repo',
-    image: null,
+    image: SIDE_QUEST_MAKE_MY_REPO_IMG,
+    sectionId: 'section-side-quests',
   },
   {
     id: 'ai-calculator',
@@ -344,10 +386,11 @@ export const ALL_GITHUB_REPOS = [
     id: 'live-wallpaper',
     title: 'live-wallpaper',
     language: 'Python',
-    tag: 'DESKTOP ENGINE',
-    description: 'Minimal low-overhead Windows live wallpaper utility written cleanly in Python.',
+    tag: 'SAFE · NO BLOAT',
+    description: 'Lightweight, low-overhead Windows live wallpaper utility built cleanly with zero bloatware and safe local playback.',
     url: 'https://github.com/Kartik13-op/live-wallpaper',
-    image: null,
+    image: SIDE_QUEST_WALLPAPER_IMG,
+    sectionId: 'section-side-quests',
   },
   {
     id: 'ShAir',
@@ -357,6 +400,26 @@ export const ALL_GITHUB_REPOS = [
     description: 'Frictionless local wireless sharing tool in the browser for fast cross-device transfers.',
     url: 'https://github.com/Kartik13-op/ShAir',
     image: null,
+  },
+  {
+    id: 'airmouse',
+    title: 'airmouse',
+    language: 'Python · Vision',
+    tag: 'HANDS-FREE INPUT',
+    description: 'Spatial gesture pointer utility enabling smooth air-based cursor control and clicks on desktop.',
+    url: 'https://github.com/Kartik13-op/airmouse',
+    image: SIDE_QUEST_AIRMOUSE_IMG,
+    sectionId: 'section-side-quests',
+  },
+  {
+    id: 'pico',
+    title: 'pico',
+    language: 'HTML · Multiplayer',
+    tag: 'SPLITSCREEN + ONLINE',
+    description: 'Browser party game for friends and family supporting shared splitscreen and online multiplayer sessions.',
+    url: 'https://github.com/Kartik13-op/pico',
+    image: SIDE_QUEST_PICO_IMG,
+    sectionId: 'section-side-quests',
   },
 ];
 
@@ -646,3 +709,106 @@ export const ACT4_SPREAD_ITEMS = [
 export const ACT4_SET_RAW_TOTAL_CENTS = ACT4_SPREAD_ITEMS.length;
 export const ACT4_SET_TOTAL_CENTS = ACT4_SPREAD_ITEMS.length;
 export const ACT4_SET_TOTAL_FORMATTED = '04 SKILLS';
+
+// 7. Forma Flagship Highlight (Top of Highlights, directly above AI World Model)
+export const FORMA_SHOWCASE = {
+  id: 'forma',
+  liveUrl: 'https://forma.hikartik.workers.dev/',
+  credit: 'Design language by Astryx',
+  promptText: 'Explain Photosynthesis',
+  steps: [
+    {
+      title: 'Interactive UI, built live',
+      body: 'A generative chatbot built around a living interface instead of walls of plain text. The model outputs structured HTML with interactive SVGs, panels, buttons, and 3D scenes—styled through sandboxed CSS stylesheets provided by Forma.',
+      noteLabel: 'Also supports',
+      noteText:
+        'Static HTML website design, presentations (PPT), long-form documents, and structured spreadsheets inside the same workspace.',
+    },
+    {
+      title: 'Ask in plain language',
+      body: 'Click the composer and type what you want to understand, compare, or build. Forma automatically selects the right visual layout, equations, and interactive controls from a single prompt.',
+      noteLabel: 'Tip · Settings',
+      noteText:
+        'Add custom introductions in Settings to tell Forma your background, preferred depth, and how you want explanations structured across every chat.',
+    },
+    {
+      title: 'Diagrams drawn straight into chat',
+      body: 'Rather than returning static paragraphs alone, the model renders an interactive chloroplast diagram with balanced chemistry, stage toggles, and clear visual flow—all styled inside Forma’s isolated CSS layer.',
+      noteLabel: 'Zero switching',
+      noteText:
+        'Every element stays live right inside the conversation canvas with clean hierarchy and responsive scaling.',
+    },
+    {
+      title: 'Slide parameters in real time',
+      body: 'Drag the sunlight slider or click Full Overview, Light Reactions, and Calvin Cycle to inspect how light energy drives ATP & NADPH charging, oxygen release, and glucose output live.',
+      noteLabel: 'Current stage',
+      noteText:
+        'Currently BYOK (bring your own key). Database storage and user authentication are not yet production-ready.',
+    },
+  ],
+};
+
+// 8. Side Quests Section: 5 Independent Builds
+export const SIDE_QUESTS_LIST = [
+  {
+    index: '01',
+    id: 'airmouse',
+    title: 'airmouse',
+    discipline: 'Python · Spatial Input',
+    image: SIDE_QUEST_AIRMOUSE_IMG,
+    imageAlt: 'Frosted glass ring tracing a gentle luminous pointer arc on pale alabaster',
+    description:
+      'A hands-free desktop pointer utility translating fluid air gestures into cursor movement and click actions right on your workstation.',
+    repoUrl: 'https://github.com/Kartik13-op/airmouse',
+    liveUrl: null,
+  },
+  {
+    index: '02',
+    id: 'live-wallpaper',
+    title: 'live-wallpaper',
+    discipline: 'Windows · Low Overhead · Safe',
+    image: SIDE_QUEST_WALLPAPER_IMG,
+    imageAlt: 'Frameless translucent display showing a calm pink-blue horizon sky',
+    description:
+      'A lightweight open-source live wallpaper engine built for minimal CPU and memory overhead. Runs cleanly with zero bloatware, no telemetry, and full transparency so your desktop stays fast and safe.',
+    repoUrl: 'https://github.com/Kartik13-op/live-wallpaper',
+    liveUrl: null,
+  },
+  {
+    index: '03',
+    id: 'pyportui',
+    title: 'pyportui',
+    discipline: 'Python · HTML + CSS Desktop GUI',
+    image: SIDE_QUEST_PYPORTUI_IMG,
+    imageAlt: 'Translucent interface sheets floating over brushed silver Python pipeline rails',
+    description:
+      'My own attempt at building a GUI library specifically for local Python desktop apps—designed for workflows that run directly on your computer rather than in a browser. Pairs the design flexibility of HTML and CSS with native Python backend logic and pipelines.',
+    repoUrl: 'https://github.com/Kartik13-op/pyportui',
+    liveUrl: null,
+  },
+  {
+    index: '04',
+    id: 'make-my-repo',
+    title: 'make-my-repo',
+    discipline: 'Repository Tooling · Web Guide',
+    image: SIDE_QUEST_MAKE_MY_REPO_IMG,
+    imageAlt: 'Crisp alabaster sheets and vellum index tabs aligned neatly inside a monograph folder',
+    description:
+      'A structured toolkit and companion web guide for organizing codebases, tightening documentation, and publishing clean, well-presented GitHub repositories.',
+    repoUrl: 'https://github.com/Kartik13-op/make-my-repo',
+    liveUrl: 'https://kartik13-op.github.io/make-my-repo/',
+  },
+  {
+    index: '05',
+    id: 'pico',
+    title: 'pico',
+    discipline: 'Browser Game · Splitscreen + Online',
+    image: SIDE_QUEST_PICO_IMG,
+    imageAlt: 'Minimal matte ceramic game tokens arranged on a clean splitscreen grid',
+    description:
+      'A new browser party game built for friends and family—supporting both shared splitscreen play and online multiplayer straight from a link with no installs required.',
+    repoUrl: 'https://github.com/Kartik13-op/pico',
+    liveUrl: null,
+  },
+];
+

@@ -43,9 +43,9 @@ export function initAct5Lineup({ onScrollToTop, onNavigateToSection } = {}) {
     };
   }
 
-  const COLS = 7;
+  const COLS = count > 21 && count % 3 === 0 ? count / 3 : 7;
   const ROWS = Math.ceil(count / COLS);
-  const COL_STEP_DEG = 10.6;
+  const COL_STEP_DEG = COLS >= 8 ? 9.4 : 10.6;
 
   let currentYaw = 0;
   let targetYaw = 0;

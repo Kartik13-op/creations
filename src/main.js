@@ -18,8 +18,10 @@ import { createOdometer } from './ui/odometer.js';
 import { initFilmGrain } from './ui/filmGrain.js';
 
 import { initAct1Hero } from './acts/act1Hero.js';
+import { initFormaSection } from './acts/formaSection.js';
 import { initApparelShowcases } from './acts/apparelShowcases.js';
 import { initObjectShowcases } from './acts/objectShowcases.js';
+import { initSideQuestsSection } from './acts/sideQuestsSection.js';
 import { initAct4Spread } from './acts/act4Spread.js';
 import { initMonochromeSparkInterlude } from './acts/monochromeSparkInterlude.js';
 import { initAct5Lineup } from './acts/act5Lineup.js';
@@ -105,10 +107,15 @@ async function boot() {
     onNavigateToSection: navigateToSection,
   });
 
+  const forma = initFormaSection({
+    onNavigateToSection: navigateToSection,
+  });
+
   const apparel = initApparelShowcases({
     onNavigateToSection: navigateToSection,
   });
   const objects = initObjectShowcases();
+  const sideQuests = initSideQuestsSection();
 
   const act4 = initAct4Spread({
     createOdometer,
@@ -178,7 +185,16 @@ async function boot() {
     if (el) await waitForDecodedImages(el, 2500);
   }
 
-  if (
+  if (SCREENSHOT_SECTION === 'forma') {
+    document.body.classList.remove('is-cobalt-polarity');
+    const formaEl = forma.getSectionElement();
+    if (formaEl) {
+      window.scrollTo(0, getDocumentTop(formaEl));
+      ScrollTrigger.update();
+      await waitForDecodedImages(formaEl, 2500);
+    }
+    forma.setDeterministic(params.get('mode') || 'chat');
+  } else if (
     SCREENSHOT_SECTION === 'sweatshirt' ||
     SCREENSHOT_SECTION === 'black-tee' ||
     SCREENSHOT_SECTION === 'socks' ||
@@ -200,6 +216,15 @@ async function boot() {
     const el = objects.getSectionElement(SCREENSHOT_SECTION);
     await jumpToPinnedOrStatic(el, null, scrubVal);
     objects.setDeterministic(SCREENSHOT_SECTION, scrubVal);
+  } else if (SCREENSHOT_SECTION === 'side-quests') {
+    document.body.classList.remove('is-cobalt-polarity');
+    const sqEl = sideQuests.getSectionElement();
+    if (sqEl) {
+      window.scrollTo(0, getDocumentTop(sqEl));
+      ScrollTrigger.update();
+      await waitForDecodedImages(sqEl, 2500);
+    }
+    sideQuests.setDeterministic();
   } else if (SCREENSHOT_SECTION === '4' || SCREENSHOT_SECTION === 'set') {
     document.body.classList.remove('is-cobalt-polarity');
     const sec4 = act4.getSectionElement();

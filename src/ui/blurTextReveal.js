@@ -53,6 +53,7 @@ export function initBlurTextReveals(selectors = [
   '.chapter-gate__word',
   '.piece-sweatshirt__headline',
   '.solve-info__title',
+  '.side-quests__heading',
   '.act-spread__heading',
   '.act-catalog__heading',
   '.act-connect__heading',

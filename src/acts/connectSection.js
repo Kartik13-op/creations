@@ -3,7 +3,7 @@
  * Oversized pink-blue painterly sky container housing contact links, social SVGs, and footer.
  */
 
-import { CONNECT_WATERCOLOR_BG } from '../data/catalog.js';
+import { ACT1_HERO_BG } from '../data/catalog.js';
 
 const GITHUB_URL = 'https://github.com/Kartik13-op';
 const YOUTUBE_URL = 'https://www.youtube.com/@Kartik13-op';
@@ -47,7 +47,7 @@ export function initConnectSection({ onNavigateToSection } = {}) {
     backdropEl.innerHTML = `
       <img
         class="connect-card__bg-img"
-        src="${CONNECT_WATERCOLOR_BG}"
+        src="${ACT1_HERO_BG}"
         alt=""
         decoding="async"
       />

@@ -377,3 +377,68 @@
     filter: none;
   }
 }
+
+/* Responsive stacking for open-canvas Forma SVG & Side Quests */
+@media (max-width: 1023px) {
+  .forma-scroll-track {
+    height: auto;
+  }
+
+  .forma-sticky {
+    position: relative;
+    height: auto;
+    padding: clamp(56px, 8vw, 88px) 0;
+  }
+
+  .forma-layout {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .forma-step-stack {
+    min-height: 0;
+  }
+
+  .forma-canvas-svg {
+    max-height: none;
+  }
+
+  .side-quest-row {
+    grid-template-columns: 36px 200px minmax(0, 1fr);
+    gap: 20px 24px;
+  }
+
+  .side-quest-row__actions {
+    grid-column: 3;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 767px) {
+  .forma-left__cta,
+  .forma-left__next,
+  .forma-step-nav__btn,
+  .side-quest-row__link {
+    min-height: 44px;
+  }
+
+  .side-quest-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 24px 0;
+  }
+
+  .side-quest-row__actions {
+    grid-column: 1;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .side-quest-row__link {
+    flex: 1 1 140px;
+  }
+}
+

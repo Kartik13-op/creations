@@ -162,7 +162,7 @@ export function initObjectShowcases() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>View on GitHub</span>
+                <span>${item.ctaLabel || 'View on GitHub'}</span>
                 <span class="gs-outbound-arrow" aria-hidden="true">↗</span>
               </a>
             </div>

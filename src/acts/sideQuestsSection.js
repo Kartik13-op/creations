@@ -15,73 +15,77 @@ function getSideQuestSvg(id) {
   switch (id) {
     case 'airmouse':
       return `
-        <svg viewBox="0 0 280 210" class="side-quest-row__svg" role="img" aria-label="AirMouse spatial pointer illustration">
-          <rect width="280" height="210" fill="#F4F7FB" />
-          <g stroke="rgba(11,13,18,0.06)" stroke-width="1">
-            <line x1="0" y1="70" x2="280" y2="70" />
-            <line x1="0" y1="140" x2="280" y2="140" />
-            <line x1="93" y1="0" x2="93" y2="210" />
-            <line x1="187" y1="0" x2="187" y2="210" />
+        <svg viewBox="0 0 280 210" class="side-quest-row__svg" role="img" aria-label="AirMouse hand gesture cursor and actions illustration">
+          <!-- Subtle crosshair & gesture tracking arc on open canvas -->
+          <path d="M 48 158 Q 108 58 198 68" fill="none" stroke="rgba(29,78,216,0.34)" stroke-width="1.6" stroke-dasharray="4 6" stroke-linecap="round" />
+          <circle cx="48" cy="158" r="4" fill="#93C5FD" />
+          <circle cx="110" cy="90" r="3.5" fill="rgba(29,78,216,0.3)" />
+
+          <!-- Minimal open hand-pinch gesture ring -->
+          <g transform="translate(86, 126)" fill="none" stroke="#0B0D12" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 0 18 L 0 4 C 0 0 6 0 6 4 L 6 14" />
+            <path d="M 6 12 L 6 0 C 6 -4 12 -4 12 0 L 12 14" />
+            <path d="M 12 13 L 12 4 C 12 0 18 0 18 4 L 18 18" />
+            <path d="M 18 18 C 18 28 11 32 4 32 C -4 32 -9 26 -10 18 L -11 12 C -12 8 -6 7 -5 11 L 0 18" />
+            <circle cx="9" cy="-4" r="10" stroke="rgba(244,166,197,0.72)" stroke-width="1.2" stroke-dasharray="2 3" />
           </g>
-          <path d="M 52 152 Q 112 52 204 72" fill="none" stroke="rgba(29,78,216,0.38)" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round" />
-          <circle cx="52" cy="152" r="5" fill="#93C5FD" />
-          <circle cx="116" cy="91" r="4" fill="rgba(29,78,216,0.35)" />
-          <circle cx="204" cy="72" r="26" fill="rgba(255,255,255,0.78)" stroke="#1D4ED8" stroke-width="1.5" />
-          <circle cx="204" cy="72" r="14" fill="none" stroke="rgba(29,78,216,0.28)" stroke-width="1" stroke-dasharray="3 3" />
-          <path d="M 199 64 L 199 90 L 205.5 84 L 210.5 93.5 L 214.5 91.5 L 209.5 82 L 217.5 82 Z"
-            fill="#0B0D12" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" />
-          <line x1="204" y1="40" x2="204" y2="48" stroke="rgba(11,13,18,0.28)" stroke-width="1" />
-          <line x1="230" y1="72" x2="238" y2="72" stroke="rgba(11,13,18,0.28)" stroke-width="1" />
-          <circle cx="204" cy="136" r="2.5" fill="rgba(11,13,18,0.18)" />
-          <text x="20" y="190" class="sq-svg__meta">X: 204  Y: 072</text>
+
+          <!-- Target reticle + floating pointer -->
+          <circle cx="198" cy="68" r="24" fill="none" stroke="#1D4ED8" stroke-width="1.3" />
+          <circle cx="198" cy="68" r="12" fill="none" stroke="rgba(29,78,216,0.32)" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="198" y1="36" x2="198" y2="44" stroke="rgba(11,13,18,0.28)" stroke-width="1" />
+          <line x1="224" y1="68" x2="232" y2="68" stroke="rgba(11,13,18,0.28)" stroke-width="1" />
+          <path d="M 193 60 L 193 86 L 199.5 80 L 204.5 89.5 L 208.5 87.5 L 203.5 78 L 211.5 78 Z"
+            fill="#0B0D12" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round" />
         </svg>
       `;
 
     case 'live-wallpaper':
       return `
-        <svg viewBox="0 0 280 210" class="side-quest-row__svg" role="img" aria-label="Live Wallpaper lightweight horizon display illustration">
+        <svg viewBox="0 0 280 210" class="side-quest-row__svg" role="img" aria-label="Live Wallpaper lightweight frameless horizon display">
           <defs>
             <linearGradient id="sqWallSky" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#F6D6E3" />
-              <stop offset="58%" stop-color="#D7E6F9" />
-              <stop offset="100%" stop-color="#C5DCF7" />
+              <stop offset="56%" stop-color="#D7E6F9" />
+              <stop offset="100%" stop-color="#BFD7F6" />
             </linearGradient>
           </defs>
-          <rect width="280" height="210" fill="#F4F5F7" />
-          <rect x="38" y="34" width="204" height="126" fill="url(#sqWallSky)" stroke="#0B0D12" stroke-width="1.5" />
-          <path d="M 38 128 Q 96 108 156 124 T 242 116 L 242 160 L 38 160 Z" fill="rgba(255,255,255,0.52)" />
-          <circle cx="192" cy="72" r="14" fill="rgba(255,255,255,0.85)" />
-          <circle cx="192" cy="72" r="26" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1" />
-          <circle cx="192" cy="72" r="38" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="3 4" />
-          <line x1="116" y1="176" x2="164" y2="176" stroke="#0B0D12" stroke-width="1.8" />
-          <line x1="140" y1="160" x2="140" y2="176" stroke="#0B0D12" stroke-width="1.5" />
-          <text x="52" y="148" class="sq-svg__meta">LOW CPU · NO BLOAT</text>
+          <!-- Frameless floating monitor outline -->
+          <rect x="34" y="34" width="212" height="126" fill="url(#sqWallSky)" stroke="#0B0D12" stroke-width="1.5" />
+          <path d="M 34 128 Q 92 106 154 122 T 246 114 L 246 160 L 34 160 Z" fill="rgba(255,255,255,0.56)" />
+          <circle cx="192" cy="72" r="13" fill="rgba(255,255,255,0.88)" />
+          <circle cx="192" cy="72" r="24" fill="none" stroke="rgba(255,255,255,0.56)" stroke-width="1" />
+          <circle cx="192" cy="72" r="35" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1" stroke-dasharray="3 4" />
+          <!-- Minimal stand -->
+          <line x1="140" y1="160" x2="140" y2="178" stroke="#0B0D12" stroke-width="1.5" />
+          <line x1="112" y1="178" x2="168" y2="178" stroke="#0B0D12" stroke-width="1.8" />
         </svg>
       `;
 
     case 'pyportui':
       return `
         <svg viewBox="0 0 280 210" class="side-quest-row__svg" role="img" aria-label="PyPortUI HTML CSS frontend bridged to local Python pipelines">
-          <rect width="280" height="210" fill="#F5F6FA" />
-          <!-- Bottom Python backend rails -->
-          <rect x="44" y="138" width="192" height="40" fill="#FFFFFF" stroke="rgba(11,13,18,0.22)" stroke-width="1.2" />
-          <line x1="60" y1="154" x2="144" y2="154" stroke="#0B0D12" stroke-width="2" />
-          <line x1="60" y1="165" x2="118" y2="165" stroke="rgba(11,13,18,0.3)" stroke-width="2" />
-          <rect x="184" y="149" width="38" height="18" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1" />
+          <!-- Bottom Python backend rails (transparent interior) -->
+          <rect x="44" y="138" width="192" height="40" fill="none" stroke="rgba(11,13,18,0.32)" stroke-width="1.2" />
+          <line x1="60" y1="154" x2="146" y2="154" stroke="#0B0D12" stroke-width="1.8" />
+          <line x1="60" y1="165" x2="118" y2="165" stroke="rgba(11,13,18,0.28)" stroke-width="1.8" />
+          <rect x="184" y="149" width="38" height="18" fill="none" stroke="#1D4ED8" stroke-width="1.1" />
           <text x="203" y="161" text-anchor="middle" class="sq-svg__tag">.py</text>
+
           <!-- Bridge connectors -->
           <line x1="94" y1="108" x2="94" y2="138" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 3" />
           <line x1="186" y1="108" x2="186" y2="138" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 3" />
           <circle cx="94" cy="123" r="3" fill="#1D4ED8" />
           <circle cx="186" cy="123" r="3" fill="#1D4ED8" />
+
           <!-- Floating HTML/CSS desktop UI sheet -->
-          <rect x="34" y="34" width="212" height="74" fill="rgba(255,255,255,0.92)" stroke="#0B0D12" stroke-width="1.4" />
-          <line x1="34" y1="52" x2="246" y2="52" stroke="rgba(11,13,18,0.12)" stroke-width="1" />
+          <rect x="34" y="34" width="212" height="74" fill="none" stroke="#0B0D12" stroke-width="1.4" />
+          <line x1="34" y1="52" x2="246" y2="52" stroke="rgba(11,13,18,0.16)" stroke-width="1" />
           <circle cx="48" cy="43" r="2.6" fill="#F4A6C5" />
           <circle cx="58" cy="43" r="2.6" fill="#FCD34D" />
           <circle cx="68" cy="43" r="2.6" fill="#93C5FD" />
-          <rect x="48" y="64" width="66" height="32" fill="#F3F5FA" stroke="rgba(11,13,18,0.12)" stroke-width="1" />
-          <line x1="128" y1="70" x2="226" y2="70" stroke="#0B0D12" stroke-width="2" />
+          <rect x="48" y="64" width="66" height="32" fill="rgba(147,197,253,0.16)" stroke="rgba(11,13,18,0.18)" stroke-width="1" />
+          <line x1="128" y1="70" x2="226" y2="70" stroke="#0B0D12" stroke-width="1.8" />
           <line x1="128" y1="81" x2="196" y2="81" stroke="rgba(11,13,18,0.34)" stroke-width="1.6" />
           <rect x="128" y="90" width="44" height="8" fill="#1D4ED8" />
           <text x="232" y="46" text-anchor="end" class="sq-svg__meta">HTML + CSS</text>
@@ -90,23 +94,24 @@ function getSideQuestSvg(id) {
 
     case 'make-my-repo':
       return `
-        <svg viewBox="0 0 280 210" class="side-quest-row__svg" role="img" aria-label="Make My Repo documentation and repository polish illustration">
-          <rect width="280" height="210" fill="#F6F6F4" />
-          <!-- Back aligned monograph sheet -->
-          <rect x="86" y="28" width="132" height="146" fill="#E8ECF2" stroke="rgba(11,13,18,0.16)" stroke-width="1" />
-          <!-- Mid sheet -->
-          <rect x="74" y="36" width="132" height="146" fill="#FFFFFF" stroke="rgba(11,13,18,0.22)" stroke-width="1.1" />
+        <svg viewBox="0 0 280 210" class="side-quest-row__svg" role="img" aria-label="Make My Repo AI agent skill illustration">
+          <!-- Back aligned monograph sheets (transparent fill) -->
+          <rect x="88" y="26" width="128" height="146" fill="none" stroke="rgba(11,13,18,0.16)" stroke-width="1" />
+          <rect x="75" y="35" width="128" height="146" fill="none" stroke="rgba(11,13,18,0.26)" stroke-width="1.1" />
           <!-- Front README sheet -->
-          <rect x="62" y="44" width="132" height="146" fill="#FFFFFF" stroke="#0B0D12" stroke-width="1.4" />
-          <rect x="78" y="60" width="44" height="8" fill="#0B0D12" />
-          <line x1="78" y1="80" x2="176" y2="80" stroke="rgba(11,13,18,0.18)" stroke-width="1" />
-          <line x1="78" y1="94" x2="168" y2="94" stroke="rgba(11,13,18,0.55)" stroke-width="2" />
-          <line x1="78" y1="106" x2="152" y2="106" stroke="rgba(11,13,18,0.28)" stroke-width="2" />
-          <line x1="78" y1="118" x2="162" y2="118" stroke="rgba(11,13,18,0.28)" stroke-width="2" />
-          <rect x="78" y="134" width="98" height="26" fill="#F2F6FC" stroke="rgba(29,78,216,0.28)" stroke-width="1" />
-          <path d="M 88 147 L 93 152 L 103 141" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="square" />
-          <line x1="112" y1="147" x2="162" y2="147" stroke="#1D4ED8" stroke-width="1.6" />
-          <text x="78" y="178" class="sq-svg__meta">README.md</text>
+          <rect x="62" y="44" width="128" height="146" fill="#FFFFFF" fill-opacity="0.72" stroke="#0B0D12" stroke-width="1.4" />
+          <rect x="78" y="60" width="42" height="7" fill="#0B0D12" />
+          <line x1="78" y1="79" x2="174" y2="79" stroke="rgba(11,13,18,0.18)" stroke-width="1" />
+          <line x1="78" y1="94" x2="166" y2="94" stroke="rgba(11,13,18,0.55)" stroke-width="1.8" />
+          <line x1="78" y1="106" x2="150" y2="106" stroke="rgba(11,13,18,0.28)" stroke-width="1.8" />
+          <line x1="78" y1="118" x2="158" y2="118" stroke="rgba(11,13,18,0.28)" stroke-width="1.8" />
+          <!-- Check rail -->
+          <rect x="78" y="135" width="96" height="24" fill="none" stroke="rgba(29,78,216,0.44)" stroke-width="1.1" />
+          <path d="M 88 147 L 93 152 L 103 141" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="square" />
+          <line x1="112" y1="147" x2="162" y2="147" stroke="#1D4ED8" stroke-width="1.5" />
+          <!-- Minimal AI agent spark mark -->
+          <path d="M 224 52 L 227 61 L 236 64 L 227 67 L 224 76 L 221 67 L 212 64 L 221 61 Z" fill="#1D4ED8" />
+          <text x="78" y="178" class="sq-svg__meta">SKILL.md</text>
         </svg>
       `;
 
@@ -114,10 +119,9 @@ function getSideQuestSvg(id) {
     default:
       return `
         <svg viewBox="0 0 280 210" class="side-quest-row__svg" role="img" aria-label="Pico splitscreen browser game character avatars" shape-rendering="crispEdges">
-          <rect width="280" height="210" fill="#FAFAFA" />
-          <!-- Splitscreen 2x2 hairline grid -->
-          <line x1="140" y1="18" x2="140" y2="192" stroke="rgba(11,13,18,0.12)" stroke-width="2" stroke-dasharray="4 4" />
-          <line x1="18" y1="105" x2="262" y2="105" stroke="rgba(11,13,18,0.12)" stroke-width="2" stroke-dasharray="4 4" />
+          <!-- Open floating splitscreen 2x2 hairline divider -->
+          <line x1="140" y1="18" x2="140" y2="192" stroke="rgba(11,13,18,0.14)" stroke-width="2" stroke-dasharray="4 4" />
+          <line x1="20" y1="105" x2="260" y2="105" stroke="rgba(11,13,18,0.14)" stroke-width="2" stroke-dasharray="4 4" />
 
           <!-- Avatar 1: Cobalt Blue (top-left) -->
           <g transform="translate(56, 36)">

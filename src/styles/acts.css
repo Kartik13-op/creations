@@ -2421,8 +2421,8 @@ body.has-hero-portal-underlay .chapter-gate--white-mist {
 .side-quest-row__media {
   width: 100%;
   aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: linear-gradient(145deg, #F3F5F8 0%, #E6ECF4 100%);
+  overflow: visible;
+  background: transparent;
 }
 
 .side-quest-row__svg {

@@ -14,7 +14,6 @@ import {
 } from './state/store.js';
 
 import { createSparkHeroCanvas } from './webgl/sparkHeroCanvas.js';
-import { createOdometer } from './ui/odometer.js';
 import { initFilmGrain } from './ui/filmGrain.js';
 
 import { initAct1Hero } from './acts/act1Hero.js';
@@ -22,7 +21,6 @@ import { initFormaSection } from './acts/formaSection.js';
 import { initApparelShowcases } from './acts/apparelShowcases.js';
 import { initObjectShowcases } from './acts/objectShowcases.js';
 import { initSideQuestsSection } from './acts/sideQuestsSection.js';
-import { initAct4Spread } from './acts/act4Spread.js';
 import { initMonochromeSparkInterlude } from './acts/monochromeSparkInterlude.js';
 import { initAct5Lineup } from './acts/act5Lineup.js';
 import { initConnectSection } from './acts/connectSection.js';
@@ -116,11 +114,6 @@ async function boot() {
   });
   const objects = initObjectShowcases();
   const sideQuests = initSideQuestsSection();
-
-  const act4 = initAct4Spread({
-    createOdometer,
-    onNavigateToSection: navigateToSection,
-  });
 
   const monoSpark = initMonochromeSparkInterlude();
 
@@ -225,14 +218,6 @@ async function boot() {
       await waitForDecodedImages(sqEl, 2500);
     }
     sideQuests.setDeterministic();
-  } else if (SCREENSHOT_SECTION === '4' || SCREENSHOT_SECTION === 'set') {
-    document.body.classList.remove('is-cobalt-polarity');
-    const sec4 = act4.getSectionElement();
-    if (sec4) {
-      window.scrollTo(0, getDocumentTop(sec4));
-      ScrollTrigger.update();
-      await waitForDecodedImages(sec4, 2500);
-    }
   } else if (SCREENSHOT_SECTION === 'mono-spark') {
     document.body.classList.remove('is-cobalt-polarity');
     const scrubVal = customScrub !== null && Number.isFinite(customScrub) ? customScrub : 0.55;

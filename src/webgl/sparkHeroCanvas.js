@@ -102,13 +102,8 @@ void main() {
   float maxRadius = hypotDim * 1.45;
   float expandRadius = baseRadius * pow(max(maxRadius / max(baseRadius, 1.0), 1.0), uAperture) * max(uEntryScale, 0.05);
 
-  vec2 fromCursor = gl_FragCoord.xy - uCursorFrag;
-  float cursorDist = length(fromCursor);
-  float cursorGlow = uCursorHover * exp(-(cursorDist * cursorDist) / max(pow(240.0 * uDpr, 2.0), 1.0));
   float skyDrift = sin(uTime * 0.22) * 0.35;
-
   vec3 col = samplePastelSky(topDownUv, skyDrift, uBgParallax);
-  col = mix(col, vec3(1.0, 0.98, 0.99), cursorGlow * 0.08);
 
   float cRot = cos(-uEntryRotRad);
   float sRot = sin(-uEntryRotRad);
@@ -120,20 +115,17 @@ void main() {
   vec2 pDisc = vec2(rawP.x / cosFlip, rawP.y);
   float dDiscPx = sdCircle(pDisc, expandRadius) * cosFlip;
 
-  float portalMask = smoothstep(2.0 * uDpr, -2.0 * uDpr, dDiscPx);
+  float portalMask = smoothstep(1.5 * uDpr, -1.5 * uDpr, dDiscPx);
   float portalOpen = smoothstep(0.06, 0.58, uAperture);
 
-  // Frosted disc remains crisp through Stage 2 reading zone, then turns into a clear glass portal opening
+  // Pure matte frosted blur disc (no rim glow, no specular hotspot)
   float frostedWeight = portalMask * (1.0 - portalOpen);
-  float rimGlow = exp(-pow(dDiscPx / max(22.0 * uDpr, 1.0), 2.0))
-    * smoothstep(0.03, 0.16, uAperture)
-    * (1.0 - smoothstep(0.84, 1.0, uAperture));
 
-  if (frostedWeight > 0.002 || rimGlow > 0.004) {
+  if (frostedWeight > 0.002) {
     vec2 activeNorm = pDisc / max(expandRadius, 1.0);
     float rSq = clamp(dot(activeNorm, activeNorm), 0.0, 1.0);
-    vec2 blurRadiusUv = vec2(26.0 * uDpr / max(uResolution.x, 1.0), 26.0 * uDpr / max(uResolution.y, 1.0));
-    vec2 glassUv = topDownUv - activeNorm * (0.018 * rSq);
+    vec2 blurRadiusUv = vec2(34.0 * uDpr / max(uResolution.x, 1.0), 34.0 * uDpr / max(uResolution.y, 1.0));
+    vec2 glassUv = topDownUv - activeNorm * (0.012 * rSq);
 
     vec3 glassAccum = vec3(0.0);
     const float GOLDEN_ANGLE = 2.39996323;
@@ -147,29 +139,13 @@ void main() {
       glassAccum += samplePastelSky(tapUv, skyDrift, uBgParallax);
     }
     vec3 blurredSky = glassAccum / tapCount;
-    float topLeftSpec = clamp(dot(normalize(vec2(-activeNorm.x, -activeNorm.y + 0.001)), normalize(vec2(-0.6, 0.8))), 0.0, 1.0);
-    vec3 frostedGlassCol = mix(blurredSky, vec3(1.0), 0.29 + 0.10 * topLeftSpec);
+    vec3 frostedGlassCol = mix(blurredSky, vec3(1.0), 0.14);
 
     col = mix(col, frostedGlassCol, clamp(frostedWeight, 0.0, 1.0));
-    col = mix(col, vec3(1.0), rimGlow * 0.65);
   }
 
-  // -------------------------------------------------------------------------
-  // Crisp High-Contrast Typography ('Kartik' / 'Pawar') scrolling UP off top edge
-  // -------------------------------------------------------------------------
-  if (uHasTitle > 0.5 && uTitleOpacity > 0.002) {
-    vec2 shiftedUv = vec2(topDownUv.x, topDownUv.y + uTitleShiftNorm);
-    float inBounds = step(0.0, shiftedUv.y) * step(shiftedUv.y, 1.0);
-    float glyphAlpha = inBounds * texture(uTitleTex, clamp(shiftedUv, 0.0, 1.0)).a * uTitleOpacity;
-
-    if (glyphAlpha > 0.002) {
-      vec3 targetTextCol = COL_INK;
-      col = mix(col, targetTextCol, clamp(glyphAlpha, 0.0, 1.0));
-    }
-  }
-
-  // Premultiplied alpha cutout inside expanding disc (discard prevents iOS Safari glow bleed)
-  float finalAlpha = clamp((1.0 - portalMask * portalOpen) + rimGlow * 0.72, 0.0, 1.0);
+  // Clean premultiplied alpha cutout inside expanding disc with zero halo bleed
+  float finalAlpha = clamp(1.0 - portalMask * portalOpen, 0.0, 1.0);
   if (finalAlpha <= 0.008) {
     discard;
   }
@@ -611,14 +587,6 @@ export function createSparkHeroCanvas(canvasEl, options = {}) {
     if (isScreenshotMode && !isReady) return;
 
     metrics = resizeCanvasToDisplaySize(canvasEl, maxDpr);
-
-    if (
-      gl &&
-      titleDomRefs.titleEl &&
-      (metrics.width !== titleMaskWidth || metrics.height !== titleMaskHeight)
-    ) {
-      rasterizeTitleMask();
-    }
 
     if (!gl) {
       renderCanvas2DFallback();

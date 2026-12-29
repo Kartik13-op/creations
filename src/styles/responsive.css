@@ -3,58 +3,14 @@
    ========================================================================== */
 
 @media (max-width: 1023px) {
-  .act-spread__inner {
+  /* RL Horizontal Scroll Showcase Tablet/Mobile */
+  .rl-hcard {
+    flex: 0 0 84vw;
     grid-template-columns: 1fr;
-    gap: 44px;
   }
 
-  .act-spread__manifest {
-    position: static;
-    max-width: 560px;
-  }
-
-  /* RL Sims Showcase Tablet/Mobile collapse: interactive 3-column collapses into crisp stacked selector + info + media */
-  .piece-socks__pin {
-    min-height: 0;
-    padding: 56px var(--hud-pad-x);
-    display: block;
-  }
-
-  .rl-showcase {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .rl-showcase__titles {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 10px 18px;
-  }
-
-  .rl-nav-btn {
-    padding: 6px 0;
-  }
-
-  .rl-nav-btn.is-active {
-    transform: none;
-  }
-
-  .rl-nav-btn__indicator {
-    display: none;
-  }
-
-  .rl-nav-btn.is-active .rl-nav-btn__title {
-    text-decoration: underline;
-    text-decoration-color: var(--gemini-core-blue);
-    text-underline-offset: 6px;
-  }
-
-  .rl-showcase__right {
-    order: 2;
-  }
-
-  .rl-showcase__middle {
-    order: 3;
+  .rl-hcard__media {
+    min-height: 220px;
   }
 
   .solve-section__inner {
@@ -100,6 +56,24 @@
     justify-self: stretch;
     text-align: left;
   }
+
+  .act-hero__axis {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto var(--hero-disc-d) auto;
+    justify-items: center;
+    row-gap: clamp(18px, 3.2dvh, 30px);
+  }
+
+  .act-hero__word {
+    font-size: clamp(3rem, 9.6vw, 4.75rem);
+    text-align: center;
+  }
+
+  .act-hero__word--left,
+  .act-hero__word--right {
+    justify-self: center;
+    text-align: center;
+  }
 }
 
 @media (max-width: 767px) {
@@ -132,13 +106,28 @@
     font-size: 10.5px;
   }
 
-  /* Hero Persistent Disc + Straight Prose Mobile Framing */
-  .act-hero__title {
-    padding: calc(var(--hud-pad-y) + 76px) 18px calc(var(--hud-pad-y) + 108px);
+  /* Hero Persistent Disc + Symmetric Vertical Stack Mobile Framing */
+  .act-hero__chrome {
+    padding: max(20px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .act-hero__top-line {
+    font-size: 12px;
+    gap: 8px;
   }
 
   .act-hero__word {
-    font-size: clamp(3.4rem, 17vw, 5rem);
+    font-size: clamp(2.85rem, 13.5vw, 4.25rem);
+  }
+
+  .act-hero__meta {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .act-hero__meta-note,
+  .act-hero__meta-link {
+    display: none;
   }
 
   .hero-side-stage {
@@ -217,16 +206,21 @@
     padding: 8px 10px;
   }
 
-  /* RL Sims Showcase Mobile */
-  .rl-nav-btn__title {
-    font-size: 1.25rem;
+  /* RL Sims Horizontal Scroll Mobile */
+  .rl-hcard {
+    flex: 0 0 88vw;
   }
 
-  .rl-info-panel__outcomes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .rl-hcard__media {
+    min-height: 196px;
   }
 
-  .rl-info-panel__cta {
+  .rl-hcard__body {
+    padding: 20px 18px;
+    gap: 14px;
+  }
+
+  .rl-hcard__cta {
     width: 100%;
   }
 
@@ -247,27 +241,6 @@
 
   .solve-info__repo-link {
     width: 100%;
-  }
-
-  /* Core Stack Floating SVGs Mobile */
-  .act-spread {
-    padding: 52px var(--hud-pad-x);
-  }
-
-  .act-spread__gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 16px;
-  }
-
-  .spread-svg-orb--1,
-  .spread-svg-orb--2,
-  .spread-svg-orb--3 {
-    margin-top: 0;
-  }
-
-  .spread-svg-orb__medallion {
-    width: 112px;
-    height: 112px;
   }
 
   /* All Repositories Mobile: Sacrifice 3D Viewport & Show Clean Single GitHub Redirect Button */
@@ -333,10 +306,6 @@
     grid-template-columns: 1fr;
     gap: 12px;
   }
-
-  .act-spread__gallery {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Mobile / Touch GPU Compositor Fast Path:
@@ -378,29 +347,73 @@
   }
 }
 
-/* Responsive stacking for open-canvas Forma SVG & Side Quests */
+/* Responsive scroll-scrubbed Forma SVG (Forma top -> SVG below -> description below) & Side Quests */
 @media (max-width: 1023px) {
   .forma-scroll-track {
-    height: auto;
+    height: 320vh;
   }
 
   .forma-sticky {
-    position: relative;
-    height: auto;
-    padding: clamp(56px, 8vw, 88px) 0;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    align-items: center;
   }
 
   .forma-layout {
     grid-template-columns: 1fr;
-    gap: 36px;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "brand"
+      "canvas"
+      "details";
+    row-gap: clamp(10px, 1.8dvh, 18px);
+    padding: max(18px, env(safe-area-inset-top)) var(--hud-pad-x) max(16px, env(safe-area-inset-bottom));
+    align-content: center;
   }
 
-  .forma-step-stack {
-    min-height: 0;
+  .forma-brand-title {
+    font-size: clamp(2.35rem, 8.2vw, 3.4rem);
+  }
+
+  .forma-canvas-col {
+    display: flex;
+    justify-content: center;
   }
 
   .forma-canvas-svg {
-    max-height: none;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 44svh;
+  }
+
+  .forma-details {
+    gap: 12px;
+  }
+
+  .forma-step-stack {
+    min-height: 162px;
+  }
+
+  .forma-step__title {
+    font-size: clamp(1.12rem, 4vw, 1.38rem);
+  }
+
+  .forma-step__body {
+    font-size: 13.5px;
+    line-height: 1.48;
+    max-width: 56ch;
+  }
+
+  .forma-step__note {
+    padding-top: 8px;
+    max-width: 56ch;
+  }
+
+  .forma-step__note-text {
+    font-size: 12.5px;
+    line-height: 1.42;
   }
 
   .side-quest-row {
@@ -418,6 +431,22 @@
 }
 
 @media (max-width: 767px) {
+  .forma-canvas-svg {
+    max-height: 39svh;
+  }
+
+  .forma-step-stack {
+    min-height: 170px;
+  }
+
+  .forma-details {
+    gap: 10px;
+  }
+
+  .forma-left__actions {
+    margin-top: 0;
+  }
+
   .forma-left__cta,
   .forma-left__next,
   .forma-step-nav__btn,

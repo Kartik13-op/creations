@@ -418,13 +418,10 @@ export function initApparelShowcases({ onNavigateToSection } = {}) {
   }
 
   // =========================================================================
-  // 4. SCROLL-SYNCED 3-COLUMN RL SIMS & RAG SHOWCASE:
-  //    Left: Stacked project titles highlighted on scroll
-  //    Middle: Info narrative & outcomes cross-fading to active project
-  //    Right: Live video / generated cover preview (click opens GitHub)
+  // 4. HORIZONTAL SCROLLED RL SIMS & RAG SHOWCASE (#piece-socks):
+  //    Smooth native horizontal scroll-snap rail with ←/→ controls & active index
   // =========================================================================
   const socksSection = document.getElementById('piece-socks');
-  const socksPin = document.getElementById('socks-pin');
   const socksTriptychEl = document.getElementById('socks-triptych');
   const socksBarEl = document.getElementById('socks-bar');
 
@@ -433,12 +430,13 @@ export function initApparelShowcases({ onNavigateToSection } = {}) {
 
   let socksSt = null;
   let activeRlIdx = 0;
-  let lastScrollRlIdx = 0;
-  const rlNavBtns = [];
-  const rlInfoPanels = [];
-  const rlMediaPanels = [];
+  let rlTrackEl = null;
+  let rlPrevBtn = null;
+  let rlNextBtn = null;
+  let rlCounterEl = null;
+  const rlCards = [];
 
-  function setActiveRlProject(idx) {
+  function setActiveRlProject(idx, scrollTrack = false) {
     const safeIdx = Math.max(0, Math.min(SOCKS_TRIPTYCH.length - 1, idx));
     activeRlIdx = safeIdx;
     const activeItem = SOCKS_TRIPTYCH[safeIdx];
@@ -446,23 +444,16 @@ export function initApparelShowcases({ onNavigateToSection } = {}) {
       socksBarCtrl.setProductId(activeItem.productId);
     }
 
-    rlNavBtns.forEach((btn, i) => {
-      const isAct = i === safeIdx;
-      btn.classList.toggle('is-active', isAct);
-      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
-    });
+    if (rlCounterEl) {
+      rlCounterEl.textContent = `0${safeIdx + 1} / 0${SOCKS_TRIPTYCH.length}`;
+    }
+    if (rlPrevBtn) rlPrevBtn.disabled = safeIdx === 0;
+    if (rlNextBtn) rlNextBtn.disabled = safeIdx === SOCKS_TRIPTYCH.length - 1;
 
-    rlInfoPanels.forEach((panel, i) => {
+    rlCards.forEach((card, i) => {
       const isAct = i === safeIdx;
-      panel.classList.toggle('is-active', isAct);
-      panel.setAttribute('aria-hidden', isAct ? 'false' : 'true');
-    });
-
-    rlMediaPanels.forEach((panel, i) => {
-      const isAct = i === safeIdx;
-      panel.classList.toggle('is-active', isAct);
-      panel.setAttribute('aria-hidden', isAct ? 'false' : 'true');
-      const vid = panel.querySelector('video');
+      card.classList.toggle('is-active', isAct);
+      const vid = card.querySelector('video');
       if (vid) {
         if (isAct) {
           vid.play?.().catch(() => {});
@@ -471,71 +462,37 @@ export function initApparelShowcases({ onNavigateToSection } = {}) {
         }
       }
     });
+
+    if (scrollTrack && rlTrackEl && rlCards[safeIdx]) {
+      const targetLeft = rlCards[safeIdx].offsetLeft - rlTrackEl.offsetLeft;
+      rlTrackEl.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
+    }
   }
 
   if (socksTriptychEl) {
     socksTriptychEl.innerHTML = `
-      <div class="rl-showcase">
-        <div class="rl-showcase__left" role="tablist" aria-label="AI & RL projects">
-          <span class="rl-showcase__eyebrow">AI &amp; RL SIMULATIONS</span>
-          <div class="rl-showcase__titles">
-            ${SOCKS_TRIPTYCH.map(
-              (item, idx) => `
-              <button
-                type="button"
-                role="tab"
-                class="rl-nav-btn${idx === 0 ? ' is-active' : ''}"
-                aria-selected="${idx === 0 ? 'true' : 'false'}"
-                data-rl-idx="${idx}"
-              >
-                <span class="rl-nav-btn__indicator" aria-hidden="true"></span>
-                <span class="rl-nav-btn__title">${item.title}</span>
-              </button>
-            `
-            ).join('')}
+      <div class="rl-hscroll">
+        <div class="rl-hscroll__head">
+          <div class="rl-hscroll__titles">
+            <span class="rl-hscroll__eyebrow">AI &amp; RL Simulations</span>
+            <h2 class="rl-hscroll__heading">Learning Agents &amp; Local RAG</h2>
+          </div>
+
+          <div class="rl-hscroll__controls" aria-label="Horizontal project controls">
+            <span class="rl-hscroll__counter" id="rl-hscroll-counter">01 / 0${SOCKS_TRIPTYCH.length}</span>
+            <button type="button" class="rl-hscroll__btn" id="rl-hscroll-prev" aria-label="Previous simulation">←</button>
+            <button type="button" class="rl-hscroll__btn" id="rl-hscroll-next" aria-label="Next simulation">→</button>
           </div>
         </div>
 
-        <div class="rl-showcase__middle">
-          ${SOCKS_TRIPTYCH.map(
-            (item, idx) => `
-            <article
-              class="rl-info-panel${idx === 0 ? ' is-active' : ''}"
-              aria-hidden="${idx === 0 ? 'false' : 'true'}"
-            >
-              <h3 class="rl-info-panel__headline">${item.headline}</h3>
-              <p class="rl-info-panel__summary">${item.summary}</p>
-              <div class="rl-info-panel__outcomes">
-                ${item.outcomes
-                  .map(
-                    (o) => `
-                  <div class="rl-outcome">
-                    <span class="rl-outcome__val">${o.value}</span>
-                    <span class="rl-outcome__label">${o.label}</span>
-                  </div>
-                `
-                  )
-                  .join('')}
-              </div>
-              <a
-                class="gs-btn-primary rl-info-panel__cta gs-pressable"
-                href="${item.outboundUrl}"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Open Repository</span>
-                <span class="gs-outbound-arrow" aria-hidden="true">↗</span>
-              </a>
-            </article>
-          `
-          ).join('')}
-        </div>
-
-        <div class="rl-showcase__right">
+        <div class="rl-hscroll__track" id="rl-hscroll-track" role="region" aria-label="AI and RL simulation projects horizontal list">
           ${SOCKS_TRIPTYCH.map((item, idx) => {
             const mediaEl = item.videoSrc
               ? `<video
-                  class="rl-media-frame__el"
+                  class="rl-hcard__media-el"
                   src="${item.videoSrc}"
                   poster="${webPhoto(item.stem)}"
                   autoplay
@@ -546,89 +503,114 @@ export function initApparelShowcases({ onNavigateToSection } = {}) {
                   aria-label="${item.alt}"
                 ></video>`
               : `<img
-                  class="rl-media-frame__el"
+                  class="rl-hcard__media-el"
                   src="${webPhoto(item.stem)}"
                   alt="${item.alt}"
                   decoding="async"
                 />`;
 
             return `
-              <a
-                class="rl-media-panel${idx === 0 ? ' is-active' : ''}"
-                href="${item.outboundUrl}"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-hidden="${idx === 0 ? 'false' : 'true'}"
-                aria-label="${item.title} — Open on GitHub"
-              >
-                <span class="corner-tick corner-tick--slate corner-tick--tl" aria-hidden="true"></span>
-                <span class="corner-tick corner-tick--slate corner-tick--tr" aria-hidden="true"></span>
-                <span class="corner-tick corner-tick--slate corner-tick--bl" aria-hidden="true"></span>
-                <span class="corner-tick corner-tick--slate corner-tick--br" aria-hidden="true"></span>
-                <div class="rl-media-frame">
-                  ${mediaEl}
+              <article class="rl-hcard${idx === 0 ? ' is-active' : ''}${idx === SOCKS_TRIPTYCH.length - 1 ? ' rl-hcard--cover' : ''}" data-rl-idx="${idx}">
+                <a
+                  class="rl-hcard__media-link"
+                  href="${item.outboundUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="${item.title} — Open on GitHub"
+                >
+                  <div class="rl-hcard__media">
+                    ${mediaEl}
+                  </div>
+                </a>
+
+                <div class="rl-hcard__body">
+                  <div class="rl-hcard__meta">
+                    <span>0${idx + 1}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${item.title}</span>
+                  </div>
+                  <h3 class="rl-hcard__headline">${item.headline}</h3>
+                  <p class="rl-hcard__summary">${item.summary}</p>
+                  <div class="rl-hcard__outcomes">
+                    ${item.outcomes
+                      .map(
+                        (o) => `
+                      <div class="rl-outcome">
+                        <span class="rl-outcome__val">${o.value}</span>
+                        <span class="rl-outcome__label">${o.label}</span>
+                      </div>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                  <a
+                    class="gs-btn-primary rl-hcard__cta gs-pressable"
+                    href="${item.outboundUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>Open Repository</span>
+                    <span class="gs-outbound-arrow" aria-hidden="true">↗</span>
+                  </a>
                 </div>
-              </a>
+              </article>
             `;
           }).join('')}
         </div>
       </div>
     `;
 
-    rlNavBtns.push(...socksTriptychEl.querySelectorAll('.rl-nav-btn'));
-    rlInfoPanels.push(...socksTriptychEl.querySelectorAll('.rl-info-panel'));
-    rlMediaPanels.push(...socksTriptychEl.querySelectorAll('.rl-media-panel'));
+    rlTrackEl = socksTriptychEl.querySelector('#rl-hscroll-track');
+    rlPrevBtn = socksTriptychEl.querySelector('#rl-hscroll-prev');
+    rlNextBtn = socksTriptychEl.querySelector('#rl-hscroll-next');
+    rlCounterEl = socksTriptychEl.querySelector('#rl-hscroll-counter');
+    rlCards.push(...socksTriptychEl.querySelectorAll('.rl-hcard'));
 
-    rlNavBtns.forEach((btn) => {
-      const idx = Number(btn.dataset.rlIdx);
-      btn.addEventListener('click', () => {
-        setActiveRlProject(idx);
+    const onPrev = () => setActiveRlProject(activeRlIdx - 1, true);
+    const onNext = () => setActiveRlProject(activeRlIdx + 1, true);
+    rlPrevBtn?.addEventListener('click', onPrev);
+    rlNextBtn?.addEventListener('click', onNext);
+
+    let scrollRaf = 0;
+    const syncIndexFromScroll = () => {
+      scrollRaf = 0;
+      if (!rlTrackEl || !rlCards.length) return;
+      const trackCenter = rlTrackEl.scrollLeft + rlTrackEl.clientWidth * 0.42;
+      let closestIdx = 0;
+      let minDist = Infinity;
+      rlCards.forEach((card, i) => {
+        const cardCenter = card.offsetLeft - rlTrackEl.offsetLeft + card.offsetWidth * 0.5;
+        const dist = Math.abs(cardCenter - trackCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = i;
+        }
       });
-      btn.addEventListener('pointerenter', (e) => {
-        if (e.pointerType && e.pointerType !== 'mouse') return;
-        setActiveRlProject(idx);
-      });
+      if (closestIdx !== activeRlIdx) {
+        setActiveRlProject(closestIdx, false);
+      }
+    };
+
+    const onTrackScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(syncIndexFromScroll);
+    };
+
+    rlTrackEl?.addEventListener('scroll', onTrackScroll, { passive: true });
+    cleanups.push(() => {
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+      rlPrevBtn?.removeEventListener('click', onPrev);
+      rlNextBtn?.removeEventListener('click', onNext);
+      rlTrackEl?.removeEventListener('scroll', onTrackScroll);
     });
 
-    setActiveRlProject(0);
+    setActiveRlProject(0, false);
   }
 
   function applySocksScrollProgress(progress) {
     const p = clamp01(progress);
     const nextIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
-    if (nextIdx !== lastScrollRlIdx || nextIdx !== activeRlIdx) {
-      lastScrollRlIdx = nextIdx;
-      setActiveRlProject(nextIdx);
-    }
-  }
-
-  const socksMm = gsap.matchMedia();
-  if (socksSection && socksPin && !prefersReducedMotion()) {
-    socksMm.add('(min-width: 1024px)', () => {
-      socksSt = ScrollTrigger.create({
-        trigger: socksSection,
-        pin: socksPin,
-        start: 'top top',
-        end: '+=190%',
-        scrub: IS_SCREENSHOT_MODE ? false : 0.25,
-        snap: IS_SCREENSHOT_MODE
-          ? undefined
-          : {
-              snapTo: [0.12, 0.5, 0.88],
-              duration: { min: 0.3, max: 0.55 },
-              delay: 0.14,
-              ease: 'power2.inOut',
-              directional: false,
-            },
-        invalidateOnRefresh: true,
-        onUpdate: (self) => applySocksScrollProgress(self.progress),
-      });
-      triggers.push(socksSt);
-      return () => {
-        socksSt = null;
-      };
-    });
-    cleanups.push(() => socksMm.revert());
+    setActiveRlProject(nextIdx, true);
   }
 
   return {

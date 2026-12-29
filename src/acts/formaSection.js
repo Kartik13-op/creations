@@ -376,9 +376,13 @@ export function initFormaSection({ onNavigateToSection } = {}) {
     <div class="forma-scroll-track" id="forma-scroll-track">
       <div class="forma-sticky" id="forma-sticky">
         <div class="forma-layout">
-          <aside class="forma-left">
-            <h2 class="forma-brand-title" id="forma-brand-title">Forma</h2>
+          <h2 class="forma-brand-title" id="forma-brand-title">Forma</h2>
 
+          <div class="forma-canvas-col">
+            ${buildStageSvg()}
+          </div>
+
+          <div class="forma-details">
             <div class="forma-step-stack" id="forma-step-stack">
               ${stepsHtml}
             </div>
@@ -402,10 +406,6 @@ export function initFormaSection({ onNavigateToSection } = {}) {
                 <span class="gs-outbound-arrow" aria-hidden="true">↗</span>
               </a>
             </div>
-          </aside>
-
-          <div class="forma-canvas-col">
-            ${buildStageSvg()}
           </div>
         </div>
       </div>
@@ -830,22 +830,26 @@ export function initFormaSection({ onNavigateToSection } = {}) {
   brandTitleEl?.addEventListener('pointermove', onBrandPointerMove);
   brandTitleEl?.addEventListener('pointerleave', onBrandPointerLeave);
 
-  const isDesktopTrack = () => (window.innerWidth || 1280) >= 1024;
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: none)').matches;
   const trackEl = sectionEl.querySelector('#forma-scroll-track');
 
-  if (!IS_SCREENSHOT_MODE && !prefersReducedMotion() && isDesktopTrack() && trackEl) {
+  if (!IS_SCREENSHOT_MODE && !prefersReducedMotion() && trackEl) {
     applyProgress(0.06);
     st = ScrollTrigger.create({
       trigger: trackEl,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 0.35,
+      scrub: isTouchDevice ? true : 0.35,
+      invalidateOnRefresh: true,
       onUpdate: (self) => {
         applyProgress(self.progress);
       },
     });
   } else {
-    // On mobile/tablet or reduced-motion: show the complete interactive diagram immediately!
+    // Reduced motion or screenshot mode: show the complete interactive diagram immediately
     applyProgress(0.88);
   }
 
@@ -866,6 +870,8 @@ export function initFormaSection({ onNavigateToSection } = {}) {
       st?.kill();
       window.removeEventListener('pointermove', onWindowPointerMove);
       window.removeEventListener('pointerup', onWindowPointerUp);
+      brandTitleEl?.removeEventListener('pointermove', onBrandPointerMove);
+      brandTitleEl?.removeEventListener('pointerleave', onBrandPointerLeave);
     },
   };
 }

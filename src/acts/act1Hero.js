@@ -25,6 +25,9 @@ export function initAct1Hero({
   const pinEl = document.getElementById('act-1-pin');
   const canvasEl = document.getElementById('hero-spark-canvas');
   const titleEl = document.getElementById('hero-title');
+  const topLineEl = document.getElementById('hero-top-line');
+  const metaEl = document.getElementById('hero-meta');
+  const githubLinkEl = document.getElementById('hero-github-link');
   const wordLeft = document.getElementById('hero-word-gemini');
   const wordRight = document.getElementById('hero-word-supply');
   const slideshowEl = document.getElementById('hero-slideshow');
@@ -36,6 +39,11 @@ export function initAct1Hero({
     isScreenshotMode: IS_SCREENSHOT_MODE,
     reducedMotion: prefersReducedMotion(),
   });
+
+  const mobileStackMq =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 1023px)')
+      : null;
 
   let currentProgress = 0;
   let scrollTriggerInstance = null;
@@ -97,22 +105,24 @@ export function initAct1Hero({
   }
 
   function refreshTitleMask() {
-    sparkStage.syncTitleOverlay?.(titleEl, wordLeft, wordRight);
+    if (titleEl) {
+      titleEl.classList.remove('is-webgl-composited');
+    }
   }
 
   function applyScrubProgress(progress) {
     const p = Math.max(0, Math.min(1, progress));
     currentProgress = p;
 
-    // Stage 1 (0 -> 0.50): Name scrolls up, sky parallax glides, frosted disc tightens gently to frame side prose
+    // Stage 1 (0 -> 0.50): Name parts symmetrically around the disc, sky parallax glides, frosted disc tightens gently
     const discTighten = smoothRange(p, 0.04, 0.30);
     const discRadiusNorm = 0.255 - discTighten * 0.050; // 0.255 -> 0.205
     const bgParallax = smoothRange(p, 0.0, 0.95);
     const portraitZoom = smoothRange(p, 0.0, 0.95) * 0.22;
 
-    const titleUp = smoothRange(p, 0.02, 0.30);
-    const titleOpacity = 1 - smoothRange(p, 0.14, 0.30);
-    const titleShiftNorm = titleUp * 0.58;
+    const titlePart = smoothRange(p, 0.02, 0.28);
+    const titleOpacity = 1 - smoothRange(p, 0.12, 0.26);
+    const chromeFade = 1 - smoothRange(p, 0.02, 0.15);
 
     // Stage 2 (0.52 -> 1.00): On the info view, disc flips 180° and expands toward us to unwrap [ Highlights ] below
     const flipPhase = smoothRange(p, 0.52, 0.72);
@@ -127,24 +137,43 @@ export function initAct1Hero({
       discRadiusNorm,
       portraitZoom,
       bgParallax,
-      titleOpacity,
-      titleShiftNorm,
+      titleOpacity: 0,
+      titleShiftNorm: 0,
     });
 
+    const isMobileStack = Boolean(mobileStackMq?.matches);
     const vh = window.innerHeight || 900;
-    const shiftYPx = -titleUp * (vh * 0.52);
 
-    if (wordLeft) {
-      wordLeft.style.transform = `translate3d(0, ${shiftYPx.toFixed(1)}px, 0)`;
-      wordLeft.style.opacity = String(titleOpacity.toFixed(3));
+    if (wordLeft && wordRight) {
+      if (isMobileStack) {
+        const ySpread = titlePart * (vh * 0.11);
+        wordLeft.style.transform = `translate3d(0, ${(-ySpread).toFixed(1)}px, 0)`;
+        wordRight.style.transform = `translate3d(0, ${ySpread.toFixed(1)}px, 0)`;
+      } else {
+        const xSpread = titlePart * 44;
+        const yLift = -titlePart * (vh * 0.10);
+        wordLeft.style.transform = `translate3d(${(-xSpread).toFixed(1)}px, ${yLift.toFixed(1)}px, 0)`;
+        wordRight.style.transform = `translate3d(${xSpread.toFixed(1)}px, ${yLift.toFixed(1)}px, 0)`;
+      }
+      wordLeft.style.opacity = titleOpacity.toFixed(3);
+      wordRight.style.opacity = titleOpacity.toFixed(3);
     }
-    if (wordRight) {
-      wordRight.style.transform = `translate3d(0, ${shiftYPx.toFixed(1)}px, 0)`;
-      wordRight.style.opacity = String(titleOpacity.toFixed(3));
+
+    if (topLineEl) {
+      topLineEl.style.opacity = chromeFade.toFixed(3);
+      topLineEl.style.transform = `translate3d(0, ${(-(1 - chromeFade) * 14).toFixed(1)}px, 0)`;
+    }
+    if (metaEl) {
+      metaEl.style.opacity = chromeFade.toFixed(3);
+      metaEl.style.transform = `translate3d(0, ${((1 - chromeFade) * 14).toFixed(1)}px, 0)`;
+    }
+    if (githubLinkEl) {
+      githubLinkEl.style.pointerEvents = chromeFade > 0.25 ? 'auto' : 'none';
+      githubLinkEl.tabIndex = chromeFade > 0.25 ? 0 : -1;
     }
 
     if (slideshowEl) {
-      const proseIn = smoothRange(p, 0.16, 0.34);
+      const proseIn = smoothRange(p, 0.18, 0.36);
       const proseOut = 1 - smoothRange(p, 0.50, 0.64);
       const proseReveal = proseIn * proseOut;
       const driftMid = smoothRange(p, 0.34, 0.54);
@@ -276,39 +305,81 @@ export function initAct1Hero({
         apertureProgress: 0.0,
         portraitZoom: 0.0,
         bgParallax: 0.0,
-        titleOpacity: 1.0,
+        titleOpacity: 0.0,
         titleShiftNorm: 0.0,
       });
+      if (wordLeft) {
+        wordLeft.style.opacity = '1';
+        wordLeft.style.transform = 'translate3d(0, 0, 0)';
+      }
+      if (wordRight) {
+        wordRight.style.opacity = '1';
+        wordRight.style.transform = 'translate3d(0, 0, 0)';
+      }
+      if (topLineEl) {
+        topLineEl.style.opacity = '1';
+        topLineEl.style.transform = 'translate3d(0, 0, 0)';
+      }
+      if (metaEl) {
+        metaEl.style.opacity = '1';
+        metaEl.style.transform = 'translate3d(0, 0, 0)';
+      }
       return;
     }
 
+    const isMobileStack = Boolean(mobileStackMq?.matches);
     const animProxy = {
       scale: 1.0,
       rot: -14.0,
       flipY: 0.42,
       titleOpacity: 0.0,
-      titleShift: 0.03,
+      titleOffset: 28,
+      chromeOpacity: 0.0,
     };
     sparkStage.setState({
       entryScale: 1.0,
       entryRotDeg: -14.0,
       flipY: 0.42,
       titleOpacity: 0.0,
-      titleShiftNorm: 0.03,
+      titleShiftNorm: 0.0,
     });
 
-    introTl = gsap.timeline({
-      onUpdate: () => {
-        if (currentProgress > 0.01) return;
-        sparkStage.setState({
-          entryScale: animProxy.scale,
-          entryRotDeg: animProxy.rot,
-          flipY: animProxy.flipY,
-          titleOpacity: animProxy.titleOpacity,
-          titleShiftNorm: animProxy.titleShift,
-        });
-      },
-    });
+    const syncEntranceDom = () => {
+      if (currentProgress > 0.01) return;
+      sparkStage.setState({
+        entryScale: animProxy.scale,
+        entryRotDeg: animProxy.rot,
+        flipY: animProxy.flipY,
+        titleOpacity: 0.0,
+        titleShiftNorm: 0.0,
+      });
+      const o = animProxy.titleOpacity.toFixed(3);
+      const off = animProxy.titleOffset;
+      if (wordLeft && wordRight) {
+        if (isMobileStack) {
+          wordLeft.style.transform = `translate3d(0, ${(-off * 0.65).toFixed(1)}px, 0)`;
+          wordRight.style.transform = `translate3d(0, ${(off * 0.65).toFixed(1)}px, 0)`;
+        } else {
+          wordLeft.style.transform = `translate3d(${(-off).toFixed(1)}px, 0, 0)`;
+          wordRight.style.transform = `translate3d(${off.toFixed(1)}px, 0, 0)`;
+        }
+        wordLeft.style.opacity = o;
+        wordRight.style.opacity = o;
+      }
+      const c = animProxy.chromeOpacity;
+      if (topLineEl) {
+        topLineEl.style.opacity = c.toFixed(3);
+        topLineEl.style.transform = `translate3d(0, ${(-(1 - c) * 10).toFixed(1)}px, 0)`;
+      }
+      if (metaEl) {
+        metaEl.style.opacity = c.toFixed(3);
+        metaEl.style.transform = `translate3d(0, ${((1 - c) * 10).toFixed(1)}px, 0)`;
+      }
+    };
+
+    syncEntranceDom();
+
+    introTl = gsap.timeline({ onUpdate: syncEntranceDom });
 
     introTl
       .to(animProxy, {
@@ -321,18 +392,27 @@ export function initAct1Hero({
         scale: 1.0,
         rot: 0.0,
         flipY: 0.0,
-        duration: 0.48,
+        duration: 0.56,
         ease: 'expo.out',
       })
       .to(
         animProxy,
         {
           titleOpacity: 1.0,
-          titleShift: 0.0,
-          duration: 0.65,
+          titleOffset: 0.0,
+          duration: 0.72,
           ease: 'expo.out',
         },
-        0.05
+        0.08
+      )
+      .to(
+        animProxy,
+        {
+          chromeOpacity: 1.0,
+          duration: 0.6,
+          ease: 'power2.out',
+        },
+        0.22
       );
 
     if (!isTouchDevice) {
@@ -343,6 +423,9 @@ export function initAct1Hero({
   const onResize = () => {
     sparkStage.resize();
     refreshTitleMask();
+    if (currentProgress > 0.005 || IS_SCREENSHOT_MODE || prefersReducedMotion()) {
+      applyScrubProgress(currentProgress);
+    }
     sparkStage.renderOnce();
   };
   window.addEventListener('resize', onResize, { passive: true });

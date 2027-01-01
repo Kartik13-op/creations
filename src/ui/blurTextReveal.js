@@ -52,6 +52,7 @@ export function splitElementIntoBlurChars(el) {
 export function initBlurTextReveals(selectors = [
   '.chapter-gate__word',
   '.piece-sweatshirt__headline',
+  '.symreg__title',
   '.solve-info__title',
   '.side-quests__heading',
   '.act-catalog__heading',

@@ -19,6 +19,7 @@ import { initFilmGrain } from './ui/filmGrain.js';
 import { initAct1Hero } from './acts/act1Hero.js';
 import { initFormaSection } from './acts/formaSection.js';
 import { initApparelShowcases } from './acts/apparelShowcases.js';
+import { initSymbolicRegressionSection } from './acts/symbolicRegressionSection.js';
 import { initObjectShowcases } from './acts/objectShowcases.js';
 import { initSideQuestsSection } from './acts/sideQuestsSection.js';
 import { initMonochromeSparkInterlude } from './acts/monochromeSparkInterlude.js';
@@ -112,6 +113,7 @@ async function boot() {
   const apparel = initApparelShowcases({
     onNavigateToSection: navigateToSection,
   });
+  const symreg = initSymbolicRegressionSection();
   const objects = initObjectShowcases();
   const sideQuests = initSideQuestsSection();
 
@@ -187,10 +189,17 @@ async function boot() {
       await waitForDecodedImages(formaEl, 2500);
     }
     forma.setDeterministic(params.get('mode') || 'chat');
+  } else if (SCREENSHOT_SECTION === 'symbolic-regression') {
+    document.body.classList.remove('is-cobalt-polarity');
+    const symregEl = symreg.getSectionElement();
+    if (symregEl) {
+      window.scrollTo(0, getDocumentTop(symregEl));
+      ScrollTrigger.update();
+    }
+    symreg.setDeterministic(0);
   } else if (
     SCREENSHOT_SECTION === 'sweatshirt' ||
     SCREENSHOT_SECTION === 'black-tee' ||
-    SCREENSHOT_SECTION === 'socks' ||
     SCREENSHOT_SECTION === 'gate-apparel'
   ) {
     const scrubVal = customScrub !== null && Number.isFinite(customScrub) ? customScrub : 0.08;
